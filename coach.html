@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111111">
+<title>Coach dashboard · Beyond Limits</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:ital,wght@0,500;0,600;0,700;1,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --orange:#FA6B05; --ink:#111111; --cream:#FAF7F2; --sand:#ECE4DA; --line:#E7DED2; --muted:#7A6E66; --card:#FFFFFF;
+    --green:#7BC47F; --yellow:#F4D35E; --red:#E4572E; --missed:#EAE5DE; --flag:#B3261E; --flagbg:#FDE8E3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .wrap{max-width:1160px;margin:0 auto;padding:18px 18px 48px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:42px;height:42px}
+  .word{font:800 italic 19px/1 Poppins,sans-serif;color:var(--orange);letter-spacing:.3px}
+  .tag{font:500 12px Inter,sans-serif;color:var(--muted);margin-top:3px;letter-spacing:.4px}
+  .actions{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:500}
+  .btn:hover{border-color:var(--ink)}
+  .clients{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
+  .chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px 6px 6px;white-space:nowrap;font-weight:500}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip .sq{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 11px Poppins,sans-serif}
+  .chip small{font-weight:400;opacity:.7}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .hero h1{font:700 28px/1.1 Poppins,sans-serif;margin:0}
+  .race{font:500 14px Inter,sans-serif;color:var(--muted)}
+  .race b{color:var(--orange);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat .k{font-size:12px;color:var(--muted);font-weight:500}
+  .stat .v{font:700 26px/1.2 Poppins,sans-serif;margin-top:4px}
+  .stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .up{color:var(--flag)} .down{color:#2E7D32}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-bottom:16px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h3{font:600 15px Poppins,sans-serif;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font:400 12px Inter,sans-serif;color:var(--muted)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .cal{display:grid;grid-template-columns:86px repeat(7,minmax(30px,1fr)) 92px;gap:4px;align-items:stretch}
+  .cal .h{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding-bottom:2px}
+  .cal .h.l{text-align:left}
+  .wk{font-size:11px;color:var(--muted);line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+  .wk b{color:var(--ink);font-weight:600}
+  .day{position:relative;height:44px;border-radius:8px;border:0;display:grid;place-items:center;font:700 16px Poppins,sans-serif;background:#fff;outline:1px dashed var(--line);outline-offset:-1px;padding:0}
+  .day .dn{position:absolute;top:3px;left:5px;font:500 9px Inter,sans-serif;opacity:.75}
+  .day.g{background:var(--green);outline:0}
+  .day.y{background:var(--yellow);outline:0}
+  .day.r{background:var(--red);outline:0;color:#fff}
+  .day.m{background:var(--missed);outline:0;color:#A89C92;font-size:14px}
+  .day.race{background:var(--orange);color:#fff;outline:0;font-size:11px;letter-spacing:.5px}
+  .day.b2b{box-shadow:inset 0 0 0 3px var(--ink)}
+  .day.today{box-shadow:0 0 0 2px var(--orange)}
+  .day.b2b.today{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--orange)}
+  .day.sel{transform:scale(1.06);z-index:1}
+  .day:disabled{cursor:default}
+  .sum{font-size:11px;line-height:1.3;display:flex;flex-direction:column;justify-content:center;padding-left:4px}
+  .sum .cnt{display:flex;gap:3px}
+  .sum .cnt span{min-width:18px;text-align:center;border-radius:4px;font-weight:600;padding:0 3px}
+  .sum .fl{color:var(--flag);font-weight:600}
+  .gap{grid-column:1/-1;text-align:center;font-size:12px;color:var(--muted);padding:8px;border:1px dashed var(--line);border-radius:8px}
+  .detail .sw{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .detail .big{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font:700 24px Poppins,sans-serif}
+  .detail .dt{font:600 16px Poppins,sans-serif}
+  .detail .it{font-size:13px;color:var(--muted)}
+  .note{background:var(--cream);border-left:3px solid var(--orange);padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:8px 0}
+  .muted{color:var(--muted);font-size:13px}
+  .alerts{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .alerts h4{font:600 13px Poppins,sans-serif;margin:0 0 8px}
+  .al{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:6px 0;font-size:13px;border-bottom:1px solid #F3EEE7}
+  .al .tg{flex:0 0 auto;background:var(--flagbg);color:var(--flag);font-weight:600;font-size:11px;border-radius:6px;padding:2px 6px}
+  .al .tg.miss{background:var(--missed);color:#6B625B}
+  .chartbox{position:relative;height:280px}
+  .notes{display:grid;gap:10px}
+  .nrow{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:0}
+  .nrow .sq{flex:0 0 34px;height:34px;border-radius:8px;display:grid;place-items:center;font:700 14px Poppins,sans-serif}
+  .nrow .nd{font-size:12px;color:var(--muted)}
+  .nrow .nt{font-size:14px}
+  .gate{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;text-align:center}
+  .gate img{width:56px}
+  .gate h2{font:700 20px Poppins,sans-serif;margin:12px 0 4px}
+  .gate input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:16px Inter,sans-serif;margin:16px 0 10px}
+  .gate .go{width:100%;border:0;border-radius:12px;padding:13px;background:var(--orange);color:#fff;font:700 15px Poppins,sans-serif}
+  .err{color:var(--flag);font-size:13px;min-height:18px}
+  .banner{background:#FFF1D6;border:1px solid #F0D49B;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+  .g-bg{background:var(--green)} .y-bg{background:var(--yellow)} .r-bg{background:var(--red);color:#fff} .m-bg{background:var(--missed);color:#8A7F76}
+  [hidden]{display:none!important}
+  @media (max-width:900px){ .grid2{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:560px){ .cal{grid-template-columns:54px repeat(7,minmax(0,1fr)) 46px;gap:3px} .day{height:38px;font-size:14px} .sum .cnt{display:none} .wk span{display:none} .hero h1{font-size:23px} .actions span{display:none} }
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate" hidden>
+  <img src="logo.png" alt="BL">
+  <h2>Coach dashboard</h2>
+  <div class="muted">Enter your dashboard password.<br>Find it in the sheet: Beyond Limits → Show coach dashboard link.</div>
+  <form id="gateForm"><input id="pw" type="password" autocomplete="current-password" placeholder="Password"><div class="err" id="gateErr"></div><button class="go" type="submit">Open</button></form>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <header class="top">
+    <div class="brand"><img src="logo.png" alt="BL"><div><div class="word">BEYOND LIMITS</div><div class="tag">COACH DASHBOARD · LOAD AND NIGGLES</div></div></div>
+    <div class="actions"><span id="updated"></span><button class="btn" id="refresh" type="button">Refresh</button></div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <nav class="clients" id="clients" aria-label="Clients"></nav>
+  <section class="hero"><h1 id="cname"></h1><div class="race" id="race"></div></section>
+  <section class="stats" id="stats"></section>
+  <section class="grid2">
+    <div class="card">
+      <h3>Training calendar
+        <span class="legend"><span><i class="g-bg"></i>Easy</span><span><i class="y-bg"></i>Moderate</span><span><i class="r-bg"></i>Hard</span><span><i class="m-bg"></i>Missed</span><span>number = pain</span></span>
+      </h3>
+      <div class="cal" id="cal"></div>
+    </div>
+    <aside class="card detail">
+      <h3>Day detail</h3>
+      <div id="detail"></div>
+      <div class="alerts"><h4>Flags, last 3 weeks</h4><div id="alerts"></div></div>
+    </aside>
+  </section>
+  <section class="card" style="margin-bottom:16px">
+    <h3>Pain vs hard days <span class="legend"><span><i style="background:var(--orange)"></i>Pain (0–10)</span><span><i style="background:var(--sand)"></i>Hard days in last 7</span></span></h3>
+    <div class="chartbox"><canvas id="chart" aria-label="Pain and hard days over time"></canvas></div>
+  </section>
+  <section class="card">
+    <h3>Notes</h3>
+    <div class="notes" id="notes"></div>
+  </section>
+</div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxZ-kvDMOJmfLGOmPKKOj3DnrK4Hf2pwiuKWyBLKf5c9SydorB9_oBAV3hzk1d04Ce8Dw/exec';
+
+  const LABEL = {green:'Easy', yellow:'Moderate', red:'Hard'};
+  const CLS = {green:'g', yellow:'y', red:'r'};
+  const HEX = {green:'#7BC47F', yellow:'#F4D35E', red:'#E4572E'};
+  const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pad = n => String(n).padStart(2,'0');
+  const P = s => { const [a,b,c] = s.split('-').map(Number); return new Date(Date.UTC(a,b-1,c)); };
+  const F = d => d.toISOString().slice(0,10);
+  const add = (s,n) => { const d = P(s); d.setUTCDate(d.getUTCDate()+n); return F(d); };
+  const monday = s => add(s, -((P(s).getUTCDay()+6)%7));
+  const lab = (s,wd) => { const d = P(s); return (wd ? DOW[(d.getUTCDay()+6)%7]+' ' : '') + d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
+  const daysBetween = (a,b) => Math.round((P(b)-P(a))/864e5);
+  const now = new Date();
+  const TODAY = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const $ = id => document.getElementById(id);
+  const store = { get(k){ try{return localStorage.getItem(k);}catch(e){return null;} }, set(k,v){ try{localStorage.setItem(k,v);}catch(e){} }, del(k){ try{localStorage.removeItem(k);}catch(e){} } };
+
+  const DEMO = new URLSearchParams(location.search).has('demo');
+  let secret = null, DATA = null, cur = 0, sel = null, chart = null;
+
+  // ---------- auth ----------
+  const m = location.hash.match(/s=([A-Za-z0-9]+)/);
+  if (m) { secret = m[1]; store.set('bl_coach_s', secret); history.replaceState(null, '', location.pathname + location.search); }
+  else secret = store.get('bl_coach_s');
+
+  $('gateForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('pw').value.trim(); if (!v) { $('gateErr').textContent = 'Enter your password'; return; }
+    secret = v; store.set('bl_coach_s', v); $('gateErr').textContent = ''; load();
+  });
+  $('refresh').addEventListener('click', () => load());
+
+  function showGate(msg){ $('app').hidden = true; $('gate').hidden = false; $('gateErr').textContent = msg || ''; }
+
+  async function load(){
+    if (DEMO) { DATA = demoData(); $('banner').textContent = 'Demo data — open without ?demo to see your real clients.'; $('banner').hidden = false; return show(); }
+    if (!secret) return showGate();
+    $('refresh').textContent = 'Loading…';
+    try {
+      const r = await fetch(API_URL + '?action=coach&s=' + encodeURIComponent(secret));
+      const j = await r.json();
+      if (!j.ok) { if (j.error === 'bad_secret') { store.del('bl_coach_s'); secret = null; return showGate('That password didn’t work'); } throw new Error(j.error || 'error'); }
+      DATA = j; show();
+    } catch (err) {
+      if ($('app').hidden) showGate('Couldn’t reach the tracker. Check your connection and try again.');
+      else { $('banner').textContent = 'Couldn’t refresh: ' + err.message; $('banner').hidden = false; }
+    } finally { $('refresh').textContent = 'Refresh'; }
+  }
+
+  function show(){
+    $('gate').hidden = true; $('app').hidden = false;
+    if (!DATA.clients.length) { $('cname').textContent = 'No clients yet'; $('race').textContent = 'Add a client on the Clients tab of the sheet.'; return; }
+    DATA.clients.sort((a,b) => (b.active - a.active));
+    if (cur >= DATA.clients.length) cur = 0;
+    $('updated').textContent = 'Updated ' + new Date(DATA.generated || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    renderChips(); renderClient();
+  }
+
+  // ---------- analysis ----------
+  function analyse(c){
+    const E = c.entries || {};
+    const dates = Object.keys(E).sort();
+    const start = [c.start, dates[0]].filter(Boolean).sort()[0] || TODAY;
+    const end = [c.race, TODAY, dates[dates.length-1]].filter(Boolean).sort().pop();
+    const alertAt = Number(c.alertAt || 5), jump = (DATA.config && DATA.config.painJump) || 2, maxHard = (DATA.config && DATA.config.maxHard) || 3;
+    const dayFlags = {};
+    dates.forEach(d => {
+      const e = E[d], p = E[add(d,-1)], f = [];
+      if (e.pain >= alertAt) f.push('Pain ' + e.pain + '/10');
+      if (e.intensity === 'red' && p && p.intensity === 'red') f.push('Back-to-back hard');
+      if (p && e.pain - p.pain >= jump) f.push('Pain up ' + (e.pain - p.pain) + (p.intensity === 'red' ? ' after hard day' : ''));
+      if (f.length) dayFlags[d] = f;
+    });
+    return {E, dates, start, end, alertAt, maxHard, dayFlags};
+  }
+
+  // ---------- chips ----------
+  function renderChips(){
+    $('clients').innerHTML = '';
+    if (DATA.clients.length < 2) { $('clients').hidden = true; return; }
+    $('clients').hidden = false;
+    DATA.clients.forEach((c,i) => {
+      const dates = Object.keys(c.entries || {}).sort(); const last = dates[dates.length-1]; const e = last && c.entries[last];
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(i === cur));
+      b.innerHTML = '<span class="sq ' + (e ? CLS[e.intensity] + '-bg' : 'm-bg') + '">' + (e ? e.pain : '–') + '</span>' + esc(c.name) +
+        ' <small>' + (last === TODAY ? 'logged today' : last ? 'last ' + lab(last) : 'no logs') + '</small>';
+      b.addEventListener('click', () => { cur = i; sel = null; renderChips(); renderClient(); });
+      $('clients').appendChild(b);
+    });
+  }
+
+  // ---------- client ----------
+  function renderClient(){
+    const c = DATA.clients[cur], A = analyse(c), E = A.E;
+    $('cname').textContent = c.name + (c.active ? '' : ' (inactive)');
+    if (c.race) {
+      const d = daysBetween(TODAY, c.race);
+      $('race').innerHTML = d >= 0 ? 'Race day ' + lab(c.race, true) + ' · <b>' + Math.floor(d/7) + ' wk ' + (d%7) + ' d to go</b>' : 'Race day was ' + lab(c.race, true);
+    } else $('race').textContent = '';
+    if (!sel) sel = A.dates.length ? A.dates[A.dates.length-1] : TODAY;
+    renderStats(A); renderCal(c, A); renderDetail(c, A); renderAlerts(A); renderChart(A); renderNotes(A);
+  }
+
+  function windowStats(A, from, to){
+    let hard=0, mod=0, easy=0, sum=0, n=0, peak=null, peakDay=null, logged=0;
+    for (let d = from; d <= to; d = add(d,1)) {
+      const e = A.E[d]; if (!e) continue; logged++;
+      if (e.intensity === 'red') hard++; else if (e.intensity === 'yellow') mod++; else easy++;
+      sum += e.pain; n++; if (peak === null || e.pain >= peak) { peak = e.pain; peakDay = d; }
+    }
+    return {hard, mod, easy, avg: n ? sum/n : null, peak, peakDay, logged};
+  }
+
+  function renderStats(A){
+    const w = windowStats(A, add(TODAY,-6), TODAY), p = windowStats(A, add(TODAY,-13), add(TODAY,-7));
+    let trend = '';
+    if (w.avg !== null && p.avg !== null) { const d = w.avg - p.avg; trend = Math.abs(d) < 0.3 ? 'steady vs prior week' : '<span class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '</span> vs prior week'; }
+    const last = A.dates[A.dates.length-1];
+    $('stats').innerHTML = [
+      ['Hard days · last 7', w.hard, w.mod + ' moderate · ' + w.easy + ' easy'],
+      ['Avg pain · last 7', w.avg === null ? '–' : w.avg.toFixed(1), trend || 'not enough data yet'],
+      ['Peak pain · last 7', w.peak === null ? '–' : w.peak, w.peakDay ? lab(w.peakDay, true) : '&nbsp;'],
+      ['Logged · last 7', w.logged + '/7', last ? (last === TODAY ? 'logged today' : 'last log ' + lab(last, true)) : 'nothing logged yet']
+    ].map(s => '<div class="stat"><div class="k">' + s[0] + '</div><div class="v">' + s[1] + '</div><div class="s">' + s[2] + '</div></div>').join('');
+  }
+
+  function renderCal(c, A){
+    const cal = $('cal'); cal.innerHTML = '';
+    cal.insertAdjacentHTML('beforeend', '<div class="h l">Week</div>' + DOW.map(d => '<div class="h">' + d + '</div>').join('') + '<div class="h l">H · M · E</div>');
+    const first = monday(A.start), last = monday(A.end), thisMon = monday(TODAY), raceMon = c.race ? monday(c.race) : null;
+    const weeks = daysBetween(first, last)/7 + 1;
+    let skipped = 0;
+    for (let w = 0; w < weeks; w++) {
+      const mon = add(first, w*7);
+      const isFarFuture = mon > add(thisMon, 7) && mon !== raceMon;
+      if (isFarFuture) { skipped++; continue; }
+      if (skipped) { cal.insertAdjacentHTML('beforeend', '<div class="gap">' + skipped + ' more week' + (skipped > 1 ? 's' : '') + ' of training</div>'); skipped = 0; }
+      const toRace = raceMon ? daysBetween(mon, raceMon)/7 : null;
+      cal.insertAdjacentHTML('beforeend', '<div class="wk"><b>Wk ' + (w+1) + '</b><span>' + lab(mon) + '</span>' + (toRace !== null && toRace >= 0 ? '<span>' + (toRace === 0 ? 'race week' : toRace + ' to go') + '</span>' : '') + '</div>');
+      let hard=0, mod=0, easy=0, flags=0, logged=0;
+      for (let i = 0; i < 7; i++) {
+        const d = add(mon, i), e = A.E[d], prev = A.E[add(d,-1)];
+        const b = document.createElement('button'); b.type = 'button';
+        let cls = 'day', txt = '';
+        if (e) {
+          cls += ' ' + CLS[e.intensity]; txt = e.pain; logged++;
+          if (e.intensity === 'red') hard++; else if (e.intensity === 'yellow') mod++; else easy++;
+          if (e.intensity === 'red' && prev && prev.intensity === 'red') cls += ' b2b';
+        } else if (d === c.race) { cls += ' race'; txt = 'RACE'; }
+        else if (d < TODAY && d >= A.start) { cls += ' m'; txt = '–'; }
+        else { b.disabled = d > TODAY; }
+        if (A.dayFlags[d]) flags++;
+        if (d === TODAY) cls += ' today';
+        if (d === sel) cls += ' sel';
+        b.className = cls;
+        b.innerHTML = '<span class="dn">' + P(d).getUTCDate() + '</span>' + txt;
+        b.title = lab(d, true) + (e ? ' · ' + LABEL[e.intensity] + ' · pain ' + e.pain + (e.notes ? '\n' + e.notes : '') : '');
+        b.addEventListener('click', () => { sel = d; renderCal(c, A); renderDetail(c, A); });
+        cal.appendChild(b);
+      }
+      const isFuture = mon > TODAY;
+      const over = hard > A.maxHard;
+      cal.insertAdjacentHTML('beforeend', '<div class="sum">' + (isFuture && !logged ? '' :
+        '<div class="cnt"><span class="r-bg">' + hard + '</span><span class="y-bg">' + mod + '</span><span class="g-bg">' + easy + '</span></div>' +
+        ((flags || over) ? '<div class="fl">' + (flags ? flags + ' flag' + (flags > 1 ? 's' : '') : '') + (over ? (flags ? ' · ' : '') + hard + ' hard' : '') + '</div>' : '')) + '</div>');
+    }
+  }
+
+  function renderDetail(c, A){
+    const d = sel, e = A.E[d], p = A.E[add(d,-1)];
+    let h = '';
+    if (e) {
+      h += '<div class="sw"><div class="big ' + CLS[e.intensity] + '-bg">' + e.pain + '</div><div><div class="dt">' + lab(d, true) + '</div><div class="it">' + LABEL[e.intensity] + ' · pain ' + e.pain + '/10</div></div></div>';
+      if (A.dayFlags[d]) h += A.dayFlags[d].map(f => '<span class="al" style="border:0;padding:2px 0"><span class="tg">' + esc(f) + '</span></span>').join('');
+      h += e.notes ? '<div class="note">' + esc(e.notes) + '</div>' : '<div class="muted">No notes.</div>';
+      if (p) h += '<div class="muted" style="margin-top:8px">Day before: ' + LABEL[p.intensity] + ', pain ' + p.pain + '</div>';
+    } else {
+      h += '<div class="sw"><div class="big m-bg">–</div><div><div class="dt">' + lab(d, true) + '</div><div class="it">' + (d > TODAY ? 'Coming up' : 'Not logged') + '</div></div></div>';
+    }
+    $('detail').innerHTML = h;
+  }
+
+  function renderAlerts(A){
+    const from = add(TODAY, -20), items = [];
+    Object.keys(A.dayFlags).filter(d => d >= from).forEach(d => A.dayFlags[d].forEach(f => items.push({d, f, miss:false})));
+    for (let d = [from, A.start].sort().pop(); d < TODAY; d = add(d,1)) if (!A.E[d]) items.push({d, f:'Not logged', miss:true});
+    items.sort((a,b) => a.d < b.d ? 1 : -1);
+    $('alerts').innerHTML = items.length ? '' : '<div class="muted">Nothing flagged. Nice.</div>';
+    items.slice(0, 12).forEach(it => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'al';
+      b.innerHTML = '<span class="tg' + (it.miss ? ' miss' : '') + '">' + esc(it.f) + '</span><span>' + lab(it.d, true) + '</span>';
+      b.addEventListener('click', () => { sel = it.d; renderClient(); });
+      $('alerts').appendChild(b);
+    });
+  }
+
+  function renderChart(A){
+    if (chart) { chart.destroy(); chart = null; }
+    if (typeof Chart === 'undefined' || A.dates.length < 2) return;
+    const from = [A.dates[0], add(TODAY, -90)].sort().pop(), to = [A.dates[A.dates.length-1], TODAY].sort().pop();
+    const labels = [], pain = [], hard = [], pts = [];
+    for (let d = from; d <= to; d = add(d,1)) {
+      let h7 = 0; for (let k = 0; k < 7; k++) { const x = A.E[add(d,-k)]; if (x && x.intensity === 'red') h7++; }
+      const e = A.E[d];
+      labels.push(lab(d)); pain.push(e ? e.pain : null); hard.push(h7); pts.push(e ? HEX[e.intensity] : '#ccc');
+    }
+    chart = new Chart($('chart'), {
+      data: { labels, datasets: [
+        { type:'line', label:'Pain', data:pain, borderColor:'#FA6B05', backgroundColor:pts, pointBackgroundColor:pts, pointBorderColor:'#fff', pointRadius:4, pointHoverRadius:6, borderWidth:2.5, tension:.3, spanGaps:true, order:1 },
+        { type:'bar', label:'Hard days in last 7', data:hard, backgroundColor:'#ECE4DA', borderRadius:3, barPercentage:1, categoryPercentage:.9, order:2 }
+      ]},
+      options: { maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: ctx => ctx.dataset.label + ': ' + (ctx.raw === null ? 'not logged' : ctx.raw) } } },
+        scales:{ y:{ min:0, max:10, ticks:{stepSize:2, color:'#7A6E66'}, grid:{color:'#F1ECE5'} }, x:{ ticks:{ color:'#7A6E66', maxRotation:0, autoSkip:true, maxTicksLimit:10 }, grid:{display:false} } } }
+    });
+  }
+
+  function renderNotes(A){
+    const list = A.dates.filter(d => A.E[d].notes).reverse().slice(0, 30);
+    $('notes').innerHTML = list.length ? '' : '<div class="muted">No notes yet.</div>';
+    list.forEach(d => {
+      const e = A.E[d], b = document.createElement('button'); b.type = 'button'; b.className = 'nrow';
+      b.innerHTML = '<span class="sq ' + CLS[e.intensity] + '-bg">' + e.pain + '</span><span><div class="nd">' + lab(d, true) + ' · ' + LABEL[e.intensity] + '</div><div class="nt">' + esc(e.notes) + '</div></span>';
+      b.addEventListener('click', () => { sel = d; renderClient(); window.scrollTo({top:0, behavior:'smooth'}); });
+      $('notes').appendChild(b);
+    });
+  }
+
+  // ---------- demo ----------
+  function demoData(){
+    const start = add(monday(TODAY), -28), plan = ['green','red','green','yellow','green','yellow','red'];
+    const pains = [[1,2,1,2,1,2,3],[2,3,2,2,2,3,3],[2,3,3,4,3,5,6],[5,4,3,3,2,2,3],[2,3,2,2,2,2,2]];
+    const notes = {'2-5':'Felt good so added a tempo to the long run','2-6':'Left Achilles tight from km 18','3-0':'Achilles stiff in the morning, eased after 10 min','3-6':'Long run 26km, Achilles fine'};
+    const e1 = {};
+    pains.forEach((wk,w) => wk.forEach((p,i) => {
+      const d = add(start, w*7+i); if (d > TODAY || (w === 1 && i === 4)) return;
+      e1[d] = {intensity: (w === 2 && i === 5) ? 'red' : plan[i], pain:p, notes: notes[w+'-'+i] || ''};
+    }));
+    const e2 = {};
+    for (let k = 20; k >= 0; k--) { const d = add(TODAY,-k); if (k % 6 === 3) continue; e2[d] = {intensity: k%7===0 ? 'red' : k%3===0 ? 'yellow' : 'green', pain: k%7===0 ? 2 : 1, notes: k===2 ? 'Calf a bit tight after hills' : ''}; }
+    return { ok:true, generated:new Date().toISOString(), config:{maxHard:3, painJump:2}, clients:[
+      {name:'Sarah Smith', start, race:add(monday(TODAY), 7*19+6), alertAt:5, active:true, entries:e1},
+      {name:'Jamie Cole', start:add(TODAY,-20), race:add(TODAY, 60), alertAt:5, active:true, entries:e2}
+    ]};
+  }
+
+  load();
+</script>
+</body>
+</html>
