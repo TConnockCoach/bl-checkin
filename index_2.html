@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<title>Daily check-in · Beyond Limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Brand colours taken from the BL logo */
+  :root{
+    --orange:#FA6B05; --clay:#C8550A; --sand:#ECE4DA; --cream:#FAF7F2; --espresso:#111111;
+    --green:#7BC47F; --yellow:#F4D35E; --red:#E4572E;
+    --muted:#7A6A5F; --line:#E4D8C8; --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--cream);color:var(--espresso);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.45}
+  main{max-width:480px;margin:0 auto;padding:20px 18px calc(28px + env(safe-area-inset-bottom))}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .brand img{width:44px;height:44px;display:block}
+  .word{font:800 italic 18px/1 Poppins,sans-serif;color:var(--orange);letter-spacing:.5px}
+  h1{font:700 26px/1.15 Poppins,sans-serif;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  section{margin-bottom:24px}
+  .label{font:600 15px Poppins,sans-serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+  .label small{font:500 13px Inter,sans-serif;color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:500 15px Inter,sans-serif;color:var(--espresso);cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--espresso);border-color:var(--espresso);color:#fff}
+  input[type=date]{border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:500 15px Inter,sans-serif;background:#fff;color:var(--espresso)}
+  .cards{display:grid;gap:10px}
+  .card{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:2px solid var(--line);background:#fff;border-radius:var(--radius);padding:14px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s, box-shadow .15s}
+  .dot{flex:0 0 40px;height:40px;border-radius:12px}
+  .card strong{display:block;font:600 16px Poppins,sans-serif}
+  .card span{display:block;color:var(--muted);font-size:14px}
+  .card[aria-pressed="true"]{border-color:var(--espresso);box-shadow:0 0 0 3px rgba(17,17,17,.12)}
+  .g .dot{background:var(--green)}.y .dot{background:var(--yellow)}.r .dot{background:var(--red)}
+  .pain{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}
+  .pain button{aspect-ratio:1/1.15;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:600 16px Poppins,sans-serif;color:var(--espresso);cursor:pointer;padding:0}
+  .pain button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+  .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  .desc{margin-top:10px;min-height:22px;font-weight:500;color:var(--clay)}
+  textarea{width:100%;min-height:96px;border:1.5px solid var(--line);border-radius:var(--radius);padding:12px 14px;font:16px Inter,sans-serif;color:var(--espresso);background:#fff;resize:vertical}
+  textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .submit{width:100%;border:0;border-radius:var(--radius);padding:17px;background:var(--orange);color:#fff;font:700 17px Poppins,sans-serif;cursor:pointer}
+  .submit:disabled{background:var(--sand);color:var(--muted);cursor:not-allowed}
+  .msg{border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:14px}
+  .msg.warn{background:#FFF1D6;border:1px solid #F0D49B}
+  .msg.err{background:#FDE4DE;border:1px solid #F2B5A6}
+  .done{text-align:center;padding:40px 8px}
+  .tick{width:72px;height:72px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 18px;color:#fff;font:800 34px Poppins,sans-serif}
+  .summary{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;margin:14px 0 22px;font-weight:500}
+  .summary i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .link{background:none;border:0;color:var(--clay);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand" aria-label="Beyond Limits">
+    <img src="logo.png" alt="BL">
+    <div class="word">BEYOND LIMITS</div>
+  </div>
+
+  <form id="form" novalidate>
+    <h1 id="hello">Daily check-in</h1>
+    <p class="sub">20 seconds, at the end of the day. Be honest — it's how we keep you healthy to April.</p>
+
+    <div id="warn" class="msg warn" hidden></div>
+
+    <section>
+      <p class="label">Which day?</p>
+      <div class="chips" id="dayChips">
+        <button type="button" class="chip" data-day="0" aria-pressed="true">Today</button>
+        <button type="button" class="chip" data-day="1" aria-pressed="false">Yesterday</button>
+        <input type="date" id="datePick" aria-label="Pick another date">
+      </div>
+    </section>
+
+    <section>
+      <p class="label">How hard was the day?</p>
+      <div class="cards" id="intensity">
+        <button type="button" class="card g" data-v="green" aria-pressed="false"><div class="dot"></div><div><strong>Green · Easy</strong><span>Rest day or very light activity</span></div></button>
+        <button type="button" class="card y" data-v="yellow" aria-pressed="false"><div class="dot"></div><div><strong>Yellow · Moderate</strong><span>Gym session or a moderate run</span></div></button>
+        <button type="button" class="card r" data-v="red" aria-pressed="false"><div class="dot"></div><div><strong>Red · Hard</strong><span>Very hard gym or run, or a long run over 90 min</span></div></button>
+      </div>
+    </section>
+
+    <section>
+      <p class="label">Niggle pain today <small>0 = none</small></p>
+      <div class="pain" id="pain"></div>
+      <div class="ends"><span>No pain</span><span>Worst</span></div>
+      <div class="desc" id="painDesc" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <p class="label">Notes <small>optional</small></p>
+      <textarea id="notes" maxlength="1000" placeholder="Where's the niggle? How did the session feel? Sleep, stress, anything else."></textarea>
+    </section>
+
+    <div id="err" class="msg err" hidden></div>
+    <button class="submit" id="submit" type="submit" disabled>Log my day</button>
+  </form>
+
+  <div id="done" class="done" hidden>
+    <div class="tick">✓</div>
+    <h1>Logged. Nice work.</h1>
+    <div class="summary" id="summary"></div>
+    <p class="sub">See you tomorrow.</p>
+    <button class="link" id="again" type="button">Log another day</button>
+  </div>
+</main>
+
+<script>
+  // 1) Paste your Apps Script web app URL here (Deploy → Manage deployments → Web app URL)
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZ-kvDMOJmfLGOmPKKOj3DnrK4Hf2pwiuKWyBLKf5c9SydorB9_oBAV3hzk1d04Ce8Dw/exec';
+
+  const PAIN_DESC = [
+    'No niggles at all',
+    'Barely noticeable', 'Barely noticeable',
+    'Noticeable, but doesn’t change how I move', 'Noticeable, but doesn’t change how I move',
+    'Changes how I run or move', 'Changes how I run or move',
+    'Had to cut a session short or ease right off', 'Had to cut a session short or ease right off',
+    'Can’t run / sore just walking', 'Can’t run / sore just walking'
+  ];
+  const COLOR = {green:'var(--green)', yellow:'var(--yellow)', red:'var(--red)'};
+  const NAME = {green:'Easy', yellow:'Moderate', red:'Hard'};
+
+  const qs = new URLSearchParams(location.search);
+  const key = (qs.get('k') || '').trim();
+  const first = (qs.get('n') || '').trim().split(' ')[0];
+  const demo = SCRIPT_URL.includes('PASTE_');
+
+  const $ = id => document.getElementById(id);
+  const state = {date:null, intensity:null, pain:null};
+
+  if (first) $('hello').textContent = 'Hi ' + first + ', how was today?';
+  if (demo) showWarn('Preview mode — not connected to the tracker yet, nothing will be saved.');
+  else if (!key) showWarn('This link is missing your personal code. Please use the link from your check-in email.');
+
+  // ---- dates (local time) ----
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const daysAgo = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return ymd(d); };
+  const nice = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}); };
+  const pick = $('datePick');
+  pick.max = daysAgo(0); pick.min = daysAgo(21);
+  function setDate(s, fromPicker){
+    state.date = s;
+    document.querySelectorAll('#dayChips .chip').forEach(c => c.setAttribute('aria-pressed', String(!fromPicker && daysAgo(+c.dataset.day) === s)));
+    pick.value = fromPicker ? s : '';
+    update();
+  }
+  document.querySelectorAll('#dayChips .chip').forEach(c => c.addEventListener('click', () => setDate(daysAgo(+c.dataset.day))));
+  pick.addEventListener('change', () => { if (pick.value) setDate(pick.value, true); else setDate(daysAgo(0)); });
+
+  // ---- intensity ----
+  document.querySelectorAll('#intensity .card').forEach(b => b.addEventListener('click', () => {
+    state.intensity = b.dataset.v;
+    document.querySelectorAll('#intensity .card').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    update();
+  }));
+
+  // ---- pain ----
+  const painEl = $('pain');
+  for (let i = 0; i <= 10; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = i; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Pain ' + i);
+    b.addEventListener('click', () => {
+      state.pain = i;
+      painEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      $('painDesc').textContent = i + ' — ' + PAIN_DESC[i];
+      update();
+    });
+    painEl.appendChild(b);
+  }
+
+  function update(){ $('submit').disabled = !(state.date && state.intensity && state.pain !== null && (key || demo)); }
+  function showWarn(t){ $('warn').textContent = t; $('warn').hidden = false; }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('submit'); btn.disabled = true; btn.textContent = 'Saving…'; $('err').hidden = true;
+    const payload = {k:key, date:state.date, intensity:state.intensity, pain:state.pain, notes:$('notes').value.trim()};
+    try {
+      if (!demo) {
+        const res = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)});
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || 'Something went wrong');
+      } else {
+        await new Promise(r => setTimeout(r, 500));
+      }
+      $('summary').innerHTML = '';
+      const sw = document.createElement('i'); sw.style.background = COLOR[state.intensity];
+      $('summary').append(sw, document.createTextNode(nice(state.date) + ' · ' + NAME[state.intensity] + ' · pain ' + state.pain));
+      $('form').hidden = true; $('done').hidden = false; window.scrollTo(0,0);
+    } catch (err) {
+      $('err').textContent = 'Couldn’t save: ' + err.message + '. Check your signal and tap again.';
+      $('err').hidden = false;
+    } finally {
+      btn.textContent = 'Log my day'; update();
+    }
+  });
+
+  $('again').addEventListener('click', () => {
+    state.intensity = null; state.pain = null; $('notes').value = ''; $('painDesc').textContent = '';
+    document.querySelectorAll('[aria-pressed="true"]').forEach(x => x.setAttribute('aria-pressed','false'));
+    setDate(daysAgo(1));
+    $('done').hidden = true; $('form').hidden = false;
+  });
+
+  setDate(daysAgo(0));
+</script>
+</body>
+</html>
