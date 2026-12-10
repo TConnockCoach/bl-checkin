@@ -15,7 +15,7 @@
   /* Brand colours taken from the BL logo */
   :root{
     --orange:#FA6B05; --clay:#C8550A; --sand:#ECE4DA; --cream:#FAF7F2; --espresso:#111111;
-    --green:#7BC47F; --yellow:#F4D35E; --red:#E4572E;
+    --green:#7BC47F; --yellow:#F4D35E; --amber:#F29A3A; --red:#E4572E;
     --muted:#7A6A5F; --line:#E4D8C8; --radius:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,7 @@
   .card strong{display:block;font:600 16px Poppins,sans-serif}
   .card span{display:block;color:var(--muted);font-size:14px}
   .card[aria-pressed="true"]{border-color:var(--espresso);box-shadow:0 0 0 3px rgba(17,17,17,.12)}
-  .g .dot{background:var(--green)}.y .dot{background:var(--yellow)}.r .dot{background:var(--red)}
+  .g .dot{background:var(--green)}.y .dot{background:var(--yellow)}.o .dot{background:var(--amber)}.r .dot{background:var(--red)}
   .pain{display:grid;grid-template-columns:repeat(11,1fr);gap:5px}
   .pain button{aspect-ratio:1/1.15;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:600 16px Poppins,sans-serif;color:var(--espresso);cursor:pointer;padding:0}
   .pain button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
@@ -85,9 +85,10 @@
     <section>
       <p class="label">How hard was the day?</p>
       <div class="cards" id="intensity">
-        <button type="button" class="card g" data-v="green" aria-pressed="false"><div class="dot"></div><div><strong>Green · Easy</strong><span>Rest day or very light activity</span></div></button>
-        <button type="button" class="card y" data-v="yellow" aria-pressed="false"><div class="dot"></div><div><strong>Yellow · Moderate</strong><span>Gym session or a moderate run</span></div></button>
-        <button type="button" class="card r" data-v="red" aria-pressed="false"><div class="dot"></div><div><strong>Red · Hard</strong><span>Very hard gym or run, or a long run over 90 min</span></div></button>
+        <button type="button" class="card g" data-v="green" aria-pressed="false"><div class="dot"></div><div><strong>Green · Rest</strong><span>Total rest day</span></div></button>
+        <button type="button" class="card y" data-v="yellow" aria-pressed="false"><div class="dot"></div><div><strong>Yellow · Light</strong><span>Light exercise only</span></div></button>
+        <button type="button" class="card o" data-v="orange" aria-pressed="false"><div class="dot"></div><div><strong>Orange · Moderate</strong><span>Longer easy run, tempo, or a gym session</span></div></button>
+        <button type="button" class="card r" data-v="red" aria-pressed="false"><div class="dot"></div><div><strong>Red · Hard</strong><span>Long run, intense session, or a hard gym session</span></div></button>
       </div>
     </section>
 
@@ -128,8 +129,8 @@
     'Had to cut a session short or ease right off', 'Had to cut a session short or ease right off',
     'Can’t run / sore just walking', 'Can’t run / sore just walking'
   ];
-  const COLOR = {green:'var(--green)', yellow:'var(--yellow)', red:'var(--red)'};
-  const NAME = {green:'Easy', yellow:'Moderate', red:'Hard'};
+  const COLOR = {green:'var(--green)', yellow:'var(--yellow)', orange:'var(--amber)', red:'var(--red)'};
+  const NAME = {green:'Rest', yellow:'Light', orange:'Moderate', red:'Hard'};
 
   const qs = new URLSearchParams(location.search);
   const key = (qs.get('k') || '').trim();

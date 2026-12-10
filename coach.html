@@ -14,7 +14,7 @@
 <style>
   :root{
     --orange:#FA6B05; --ink:#111111; --cream:#FAF7F2; --sand:#ECE4DA; --line:#E7DED2; --muted:#7A6E66; --card:#FFFFFF;
-    --green:#7BC47F; --yellow:#F4D35E; --red:#E4572E; --missed:#EAE5DE; --flag:#B3261E; --flagbg:#FDE8E3;
+    --green:#7BC47F; --yellow:#F4D35E; --amber:#F29A3A; --red:#E4572E; --missed:#EAE5DE; --flag:#B3261E; --flagbg:#FDE8E3;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
@@ -48,7 +48,7 @@
   .card h3{font:600 15px Poppins,sans-serif;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
   .legend{display:flex;gap:10px;flex-wrap:wrap;font:400 12px Inter,sans-serif;color:var(--muted)}
   .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-  .cal{display:grid;grid-template-columns:86px repeat(7,minmax(30px,1fr)) 92px;gap:4px;align-items:stretch}
+  .cal{display:grid;grid-template-columns:86px repeat(7,minmax(30px,1fr)) 104px;gap:4px;align-items:stretch}
   .cal .h{font-size:11px;color:var(--muted);font-weight:600;text-align:center;padding-bottom:2px}
   .cal .h.l{text-align:left}
   .wk{font-size:11px;color:var(--muted);line-height:1.25;display:flex;flex-direction:column;justify-content:center}
@@ -57,9 +57,10 @@
   .day .dn{position:absolute;top:3px;left:5px;font:500 9px Inter,sans-serif;opacity:.75}
   .day.g{background:var(--green);outline:0}
   .day.y{background:var(--yellow);outline:0}
+  .day.o{background:var(--amber);outline:0}
   .day.r{background:var(--red);outline:0;color:#fff}
   .day.m{background:var(--missed);outline:0;color:#A89C92;font-size:14px}
-  .day.race{background:var(--orange);color:#fff;outline:0;font-size:11px;letter-spacing:.5px}
+  .day.race{background:var(--ink);color:#fff;outline:0;font-size:11px;letter-spacing:.5px}
   .day.b2b{box-shadow:inset 0 0 0 3px var(--ink)}
   .day.today{box-shadow:0 0 0 2px var(--orange)}
   .day.b2b.today{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 2px var(--orange)}
@@ -94,7 +95,7 @@
   .gate .go{width:100%;border:0;border-radius:12px;padding:13px;background:var(--orange);color:#fff;font:700 15px Poppins,sans-serif}
   .err{color:var(--flag);font-size:13px;min-height:18px}
   .banner{background:#FFF1D6;border:1px solid #F0D49B;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px}
-  .g-bg{background:var(--green)} .y-bg{background:var(--yellow)} .r-bg{background:var(--red);color:#fff} .m-bg{background:var(--missed);color:#8A7F76}
+  .g-bg{background:var(--green)} .y-bg{background:var(--yellow)} .o-bg{background:var(--amber)} .r-bg{background:var(--red);color:#fff} .m-bg{background:var(--missed);color:#8A7F76}
   [hidden]{display:none!important}
   @media (max-width:900px){ .grid2{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:560px){ .cal{grid-template-columns:54px repeat(7,minmax(0,1fr)) 46px;gap:3px} .day{height:38px;font-size:14px} .sum .cnt{display:none} .wk span{display:none} .hero h1{font-size:23px} .actions span{display:none} }
@@ -121,7 +122,7 @@
   <section class="grid2">
     <div class="card">
       <h3>Training calendar
-        <span class="legend"><span><i class="g-bg"></i>Easy</span><span><i class="y-bg"></i>Moderate</span><span><i class="r-bg"></i>Hard</span><span><i class="m-bg"></i>Missed</span><span>number = pain</span></span>
+        <span class="legend"><span><i class="g-bg"></i>Rest</span><span><i class="y-bg"></i>Light</span><span><i class="o-bg"></i>Moderate</span><span><i class="r-bg"></i>Hard</span><span><i class="m-bg"></i>Missed</span><span>number = pain</span></span>
       </h3>
       <div class="cal" id="cal"></div>
     </div>
@@ -132,7 +133,7 @@
     </aside>
   </section>
   <section class="card" style="margin-bottom:16px">
-    <h3>Pain vs hard days <span class="legend"><span><i style="background:var(--orange)"></i>Pain (0–10)</span><span><i style="background:var(--sand)"></i>Hard days in last 7</span></span></h3>
+    <h3>Pain vs hard days <span class="legend"><span><i style="background:var(--ink)"></i>Pain (0–10)</span><span><i style="background:var(--sand)"></i>Hard days in last 7</span></span></h3>
     <div class="chartbox"><canvas id="chart" aria-label="Pain and hard days over time"></canvas></div>
   </section>
   <section class="card">
@@ -144,9 +145,9 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbxZ-kvDMOJmfLGOmPKKOj3DnrK4Hf2pwiuKWyBLKf5c9SydorB9_oBAV3hzk1d04Ce8Dw/exec';
 
-  const LABEL = {green:'Easy', yellow:'Moderate', red:'Hard'};
-  const CLS = {green:'g', yellow:'y', red:'r'};
-  const HEX = {green:'#7BC47F', yellow:'#F4D35E', red:'#E4572E'};
+  const LABEL = {green:'Rest', yellow:'Light', orange:'Moderate', red:'Hard'};
+  const CLS = {green:'g', yellow:'y', orange:'o', red:'r'};
+  const HEX = {green:'#7BC47F', yellow:'#F4D35E', orange:'#F29A3A', red:'#E4572E'};
   const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const pad = n => String(n).padStart(2,'0');
@@ -249,13 +250,13 @@
   }
 
   function windowStats(A, from, to){
-    let hard=0, mod=0, easy=0, sum=0, n=0, peak=null, peakDay=null, logged=0;
+    let hard=0, mod=0, light=0, rest=0, sum=0, n=0, peak=null, peakDay=null, logged=0;
     for (let d = from; d <= to; d = add(d,1)) {
       const e = A.E[d]; if (!e) continue; logged++;
-      if (e.intensity === 'red') hard++; else if (e.intensity === 'yellow') mod++; else easy++;
+      if (e.intensity === 'red') hard++; else if (e.intensity === 'orange') mod++; else if (e.intensity === 'yellow') light++; else rest++;
       sum += e.pain; n++; if (peak === null || e.pain >= peak) { peak = e.pain; peakDay = d; }
     }
-    return {hard, mod, easy, avg: n ? sum/n : null, peak, peakDay, logged};
+    return {hard, mod, light, rest, avg: n ? sum/n : null, peak, peakDay, logged};
   }
 
   function renderStats(A){
@@ -264,7 +265,7 @@
     if (w.avg !== null && p.avg !== null) { const d = w.avg - p.avg; trend = Math.abs(d) < 0.3 ? 'steady vs prior week' : '<span class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '</span> vs prior week'; }
     const last = A.dates[A.dates.length-1];
     $('stats').innerHTML = [
-      ['Hard days · last 7', w.hard, w.mod + ' moderate · ' + w.easy + ' easy'],
+      ['Hard days · last 7', w.hard, w.mod + ' moderate · ' + w.light + ' light · ' + w.rest + ' rest'],
       ['Avg pain · last 7', w.avg === null ? '–' : w.avg.toFixed(1), trend || 'not enough data yet'],
       ['Peak pain · last 7', w.peak === null ? '–' : w.peak, w.peakDay ? lab(w.peakDay, true) : '&nbsp;'],
       ['Logged · last 7', w.logged + '/7', last ? (last === TODAY ? 'logged today' : 'last log ' + lab(last, true)) : 'nothing logged yet']
@@ -273,7 +274,7 @@
 
   function renderCal(c, A){
     const cal = $('cal'); cal.innerHTML = '';
-    cal.insertAdjacentHTML('beforeend', '<div class="h l">Week</div>' + DOW.map(d => '<div class="h">' + d + '</div>').join('') + '<div class="h l">H · M · E</div>');
+    cal.insertAdjacentHTML('beforeend', '<div class="h l">Week</div>' + DOW.map(d => '<div class="h">' + d + '</div>').join('') + '<div class="h l">H · M · L · R</div>');
     const first = monday(A.start), last = monday(A.end), thisMon = monday(TODAY), raceMon = c.race ? monday(c.race) : null;
     const weeks = daysBetween(first, last)/7 + 1;
     let skipped = 0;
@@ -284,14 +285,14 @@
       if (skipped) { cal.insertAdjacentHTML('beforeend', '<div class="gap">' + skipped + ' more week' + (skipped > 1 ? 's' : '') + ' of training</div>'); skipped = 0; }
       const toRace = raceMon ? daysBetween(mon, raceMon)/7 : null;
       cal.insertAdjacentHTML('beforeend', '<div class="wk"><b>Wk ' + (w+1) + '</b><span>' + lab(mon) + '</span>' + (toRace !== null && toRace >= 0 ? '<span>' + (toRace === 0 ? 'race week' : toRace + ' to go') + '</span>' : '') + '</div>');
-      let hard=0, mod=0, easy=0, flags=0, logged=0;
+      let hard=0, mod=0, light=0, rest=0, flags=0, logged=0;
       for (let i = 0; i < 7; i++) {
         const d = add(mon, i), e = A.E[d], prev = A.E[add(d,-1)];
         const b = document.createElement('button'); b.type = 'button';
         let cls = 'day', txt = '';
         if (e) {
           cls += ' ' + CLS[e.intensity]; txt = e.pain; logged++;
-          if (e.intensity === 'red') hard++; else if (e.intensity === 'yellow') mod++; else easy++;
+          if (e.intensity === 'red') hard++; else if (e.intensity === 'orange') mod++; else if (e.intensity === 'yellow') light++; else rest++;
           if (e.intensity === 'red' && prev && prev.intensity === 'red') cls += ' b2b';
         } else if (d === c.race) { cls += ' race'; txt = 'RACE'; }
         else if (d < TODAY && d >= A.start) { cls += ' m'; txt = '–'; }
@@ -308,7 +309,7 @@
       const isFuture = mon > TODAY;
       const over = hard > A.maxHard;
       cal.insertAdjacentHTML('beforeend', '<div class="sum">' + (isFuture && !logged ? '' :
-        '<div class="cnt"><span class="r-bg">' + hard + '</span><span class="y-bg">' + mod + '</span><span class="g-bg">' + easy + '</span></div>' +
+        '<div class="cnt"><span class="r-bg">' + hard + '</span><span class="o-bg">' + mod + '</span><span class="y-bg">' + light + '</span><span class="g-bg">' + rest + '</span></div>' +
         ((flags || over) ? '<div class="fl">' + (flags ? flags + ' flag' + (flags > 1 ? 's' : '') : '') + (over ? (flags ? ' · ' : '') + hard + ' hard' : '') + '</div>' : '')) + '</div>');
     }
   }
@@ -353,7 +354,7 @@
     }
     chart = new Chart($('chart'), {
       data: { labels, datasets: [
-        { type:'line', label:'Pain', data:pain, borderColor:'#FA6B05', backgroundColor:pts, pointBackgroundColor:pts, pointBorderColor:'#fff', pointRadius:4, pointHoverRadius:6, borderWidth:2.5, tension:.3, spanGaps:true, order:1 },
+        { type:'line', label:'Pain', data:pain, borderColor:'#111111', backgroundColor:pts, pointBackgroundColor:pts, pointBorderColor:'#fff', pointRadius:4, pointHoverRadius:6, borderWidth:2.5, tension:.3, spanGaps:true, order:1 },
         { type:'bar', label:'Hard days in last 7', data:hard, backgroundColor:'#ECE4DA', borderRadius:3, barPercentage:1, categoryPercentage:.9, order:2 }
       ]},
       options: { maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
@@ -375,7 +376,7 @@
 
   // ---------- demo ----------
   function demoData(){
-    const start = add(monday(TODAY), -28), plan = ['green','red','green','yellow','green','yellow','red'];
+    const start = add(monday(TODAY), -28), plan = ['green','red','yellow','orange','green','orange','red'];
     const pains = [[1,2,1,2,1,2,3],[2,3,2,2,2,3,3],[2,3,3,4,3,5,6],[5,4,3,3,2,2,3],[2,3,2,2,2,2,2]];
     const notes = {'2-5':'Felt good so added a tempo to the long run','2-6':'Left Achilles tight from km 18','3-0':'Achilles stiff in the morning, eased after 10 min','3-6':'Long run 26km, Achilles fine'};
     const e1 = {};
@@ -384,7 +385,7 @@
       e1[d] = {intensity: (w === 2 && i === 5) ? 'red' : plan[i], pain:p, notes: notes[w+'-'+i] || ''};
     }));
     const e2 = {};
-    for (let k = 20; k >= 0; k--) { const d = add(TODAY,-k); if (k % 6 === 3) continue; e2[d] = {intensity: k%7===0 ? 'red' : k%3===0 ? 'yellow' : 'green', pain: k%7===0 ? 2 : 1, notes: k===2 ? 'Calf a bit tight after hills' : ''}; }
+    for (let k = 20; k >= 0; k--) { const d = add(TODAY,-k); if (k % 6 === 3) continue; e2[d] = {intensity: k%7===0 ? 'red' : k%3===0 ? 'orange' : k%2 ? 'yellow' : 'green', pain: k%7===0 ? 2 : 1, notes: k===2 ? 'Calf a bit tight after hills' : ''}; }
     return { ok:true, generated:new Date().toISOString(), config:{maxHard:3, painJump:2}, clients:[
       {name:'Sarah Smith', start, race:add(monday(TODAY), 7*19+6), alertAt:5, active:true, entries:e1},
       {name:'Jamie Cole', start:add(TODAY,-20), race:add(TODAY, 60), alertAt:5, active:true, entries:e2}
